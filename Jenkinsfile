@@ -77,17 +77,7 @@ pipeline {
         success { echo "✅ Deployed build #${env.BUILD_NUMBER} successfully" }
         failure { echo "❌ Build #${env.BUILD_NUMBER} failed — check logs" }
         always {
-            sh '''
-                # Keep only the last 2 builds, remove older images
-                docker images ${IMAGE_NAME} --format "{{.Tag}}" \
-                    | grep -v latest \
-                    | sort -rn \
-                    | tail -n +3 \
-                    | xargs -r -I {} docker rmi ${IMAGE_NAME}:{} || true
-
-                docker image prune -f || true
-                docker container prune -f || true
-            '''
+            sh 'docker image prune -f || true'
         }
     }
 }
