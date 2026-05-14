@@ -1,6 +1,6 @@
 // ------------------------------------------------------------
 // Jenkinsfile — CI/CD pipeline for LLM RAG Project
-// Trigger: GitHub webhook on push to main
+// Trigger: GitHub webhook on push to master
 // Flow:    Checkout → Build Docker image → Push to Docker Hub
 //          → SSH to EC2 → Pull image → Restart container
 // ------------------------------------------------------------
@@ -20,17 +20,17 @@ pipeline {
         stage('Checkout') {
             steps {
                 // Pulls whatever branch this job is configured to track
-                // (configured in Jenkins UI: Branch Specifier = */main)
+                // (configured in Jenkins UI: Branch Specifier = */master)
                 checkout scm
-                echo "Building branch: ${env.BRANCH_NAME ?: 'main'}"
+                echo "Building branch: ${env.BRANCH_NAME ?: 'master'}"
             }
         }
 
         stage('Build Docker Image') {
-            // Only build/deploy from main — protects against feature branches
+            // Only build/deploy from master — protects against feature branches
             when {
                 anyOf {
-                    branch 'main'
+                    branch 'master'
                     expression { env.BRANCH_NAME == null }   // classic Pipeline job
                 }
             }
@@ -45,7 +45,7 @@ pipeline {
         stage('Push to Docker Hub') {
             when {
                 anyOf {
-                    branch 'main'
+                    branch 'master'
                     expression { env.BRANCH_NAME == null }
                 }
             }
@@ -68,7 +68,7 @@ pipeline {
         stage('Deploy to EC2') {
             when {
                 anyOf {
-                    branch 'main'
+                    branch 'master'
                     expression { env.BRANCH_NAME == null }
                 }
             }
